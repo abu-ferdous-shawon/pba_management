@@ -1,0 +1,42 @@
+{
+  "app": { "name": "PBA Club Manager", "club": "Pro Billiard Academy" },
+  "common": {
+    "loading": "Loading…",
+    "signOut": "Sign out",
+    "language": "Language",
+    "darkMode": "Dark mode",
+    "lightMode": "Light mode",
+    "retry": "Try again",
+    "close": "Close"
+  },
+  "login": {
+    "title": "Sign in",
+    "subtitle": "Enter your username and password to open the counter.",
+    "username": "Username",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  },
+  "nav": { "home": "Home", "main": "Main navigation" },
+  "home": {
+    "welcome": "Welcome, {{name}}",
+    "role": "Signed in as {{role}}",
+    "ready": "Your counter is ready. Tables, customers and billing appear here as they are set up."
+  },
+  "roles": { "owner": "Owner", "manager": "Manager", "cashier": "Cashier" },
+  "connection": {
+    "lost": "Connection lost. Starting, stopping and payments are paused until you are back online.",
+    "restored": "Back online."
+  },
+  "forbidden": {
+    "title": "You do not have access to this page",
+    "body": "Ask the owner if you need this permission.",
+    "back": "Back to home"
+  },
+  "errors": {
+    "network": "We cannot reach the server. Check your connection and try again.",
+    "generic": "Something went wrong. Please try again."
+  }
+}

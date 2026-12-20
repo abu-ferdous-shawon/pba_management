@@ -1,0 +1,87 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Semantic colour tokens. Light and dark are both tuned for WCAG AA contrast at counter distance. */
+:root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --muted: #e2e8f0;
+  --muted-foreground: #475569;
+  --border: #94a3b8;
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
+  --danger: #b91c1c;
+  --danger-foreground: #ffffff;
+  /* Table status. Always paired with an icon and a text label, never colour alone. */
+  --free: #15803d;
+  --busy: #b45309;
+  --alert: #b91c1c;
+}
+
+.dark {
+  --background: #0b1220;
+  --foreground: #f1f5f9;
+  --card: #131c2e;
+  --muted: #1e293b;
+  --muted-foreground: #cbd5e1;
+  --border: #64748b;
+  --primary: #2dd4bf;
+  --primary-foreground: #04201d;
+  --danger: #f87171;
+  --danger-foreground: #2a0606;
+  --free: #4ade80;
+  --busy: #fbbf24;
+  --alert: #f87171;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-free: var(--free);
+  --color-busy: var(--busy);
+  --color-alert: var(--alert);
+}
+
+html {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Noto Sans Bengali',
+    'Hind Siliguri',
+    sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

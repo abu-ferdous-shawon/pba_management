@@ -1,0 +1,105 @@
+# Full stack: nginx (LB + static SPA) -> 2 API replicas -> PostgreSQL 16 + Redis 7.
+# NOTE: written and syntax-checked, but not yet started in the authoring sandbox (no Docker
+# daemon there). See docs/PROGRESS.md for verification status.
+
+x-api-env: &api-env
+  PBA_ENV: ${PBA_ENV:-prod}
+  PBA_SECRET_KEY: ${PBA_SECRET_KEY:?set PBA_SECRET_KEY in .env}
+  PBA_DATABASE_URL: postgresql+asyncpg://pba:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/pba
+  PBA_REDIS_URL: redis://redis:6379/0
+  PBA_ALLOWED_ORIGINS: ${PBA_ALLOWED_ORIGINS:?set PBA_ALLOWED_ORIGINS}
+  PBA_COOKIE_SECURE: ${PBA_COOKIE_SECURE:-true}
+  PBA_TRUST_PROXY_HEADERS: ${PBA_TRUST_PROXY_HEADERS:-true}
+  PBA_WORKERS: ${PBA_WORKERS:-2}
+  PBA_LOG_LEVEL: ${PBA_LOG_LEVEL:-INFO}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pba
+      POSTGRES_DB: pba
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pba -d pba"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [internal]
+    deploy:
+      resources:
+        limits: { memory: 1g }
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    read_only: true
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [internal]
+    deploy:
+      resources:
+        limits: { memory: 192m }
+
+  migrate:
+    build: ./backend
+    image: pba-api:local
+    command: ["sh", "-c", "alembic upgrade head && python -m app.cli bootstrap-owner"]
+    environment:
+      <<: *api-env
+      PBA_BOOTSTRAP_OWNER_USERNAME: ${PBA_BOOTSTRAP_OWNER_USERNAME:-}
+      PBA_BOOTSTRAP_OWNER_PASSWORD: ${PBA_BOOTSTRAP_OWNER_PASSWORD:-}
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+    networks: [internal]
+
+  api:
+    image: pba-api:local
+    restart: unless-stopped
+    environment: *api-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 35s
+    deploy:
+      replicas: 2
+      resources:
+        limits: { memory: 512m }
+    networks: [internal]
+
+  nginx:
+    build:
+      context: .
+      dockerfile: deploy/nginx/Dockerfile
+    restart: unless-stopped
+    depends_on: [api]
+    ports:
+      - "80:8080"
+      - "443:8443"
+    volumes:
+      - letsencrypt:/etc/letsencrypt:ro
+      - acme-webroot:/var/www/acme
+    networks: [internal]
+    deploy:
+      resources:
+        limits: { memory: 128m }
+
+networks:
+  internal: {}
+
+volumes:
+  pgdata: {}
+  letsencrypt: {}
+  acme-webroot: {}
